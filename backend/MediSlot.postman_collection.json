@@ -1,0 +1,210 @@
+{
+  "info": {
+    "name": "MediSlot Clinic Appointment Booking API",
+    "_postman_id": "a7b6c5d4-3e2f-1a0b-9c8d-7e6f5a4b3c2d",
+    "description": "ITUE301 Set B - MediSlot REST API v1 collection covering all 8 endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "patientToken", "value": "" },
+    { "key": "doctorToken", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "appointmentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Register Patient",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Riya Sharma\",\n  \"email\": \"riya@example.com\",\n  \"password\": \"Riya@123\",\n  \"phone\": \"9876501234\",\n  \"role\": \"doctor\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "2a. Login Patient",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.token) { pm.collectionVariables.set('patientToken', data.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"patient@medislot.in\",\n  \"password\": \"Patient@123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "2b. Login Doctor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.token) { pm.collectionVariables.set('doctorToken', data.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"doctor@medislot.in\",\n  \"password\": \"Doctor@123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "3. List Doctors",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (Array.isArray(data.doctors)) {",
+              "  const avail = data.doctors.find(d => d.isAvailable);",
+              "  if (avail) { pm.collectionVariables.set('doctorId', avail._id); }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/doctors",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "doctors"]
+        }
+      }
+    },
+    {
+      "name": "4. Toggle Doctor Availability (Doctor)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/doctors/{{doctorId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "doctors", "{{doctorId}}"]
+        }
+      }
+    },
+    {
+      "name": "5. Book Appointment (Patient)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.appointment && data.appointment._id) {",
+              "  pm.collectionVariables.set('appointmentId', data.appointment._id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"2026-12-20\",\n  \"timeSlot\": \"10:00\",\n  \"visitType\": \"video\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "appointments"]
+        }
+      }
+    },
+    {
+      "name": "6. Get My Appointments (Patient)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments/my",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "appointments", "my"]
+        }
+      }
+    },
+    {
+      "name": "7. Cancel Appointment (Owner)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/cancel",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "appointments", "{{appointmentId}}", "cancel"]
+        }
+      }
+    },
+    {
+      "name": "8. Advance Appointment Status (Doctor)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"checked-in\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "appointments", "{{appointmentId}}", "status"]
+        }
+      }
+    }
+  ]
+}
